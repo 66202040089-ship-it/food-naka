@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เลือกร้านอาหาร - Food Delivery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* *** CSS Styles *** */
+    :root {
+      --primary-color: #00B14F; /* Grab Green */
+      --primary-hover: #008f3f;
+      --bg-gradient: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+      --card-shadow: 0 8px 20px rgba(0, 71, 32, 0.1);
+    }
+    
+    body { 
+      margin: 0; 
+      font-family: 'Mitr', sans-serif; 
+      background: var(--bg-gradient);
+      min-height: 100vh;
+    }
+
+    .header { 
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      padding: 15px 40px; 
+      display: flex; 
+      justify-content: space-between; 
+      box-shadow: 0 2px 15px rgba(0, 177, 79, 0.1); 
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 2px solid var(--primary-color);
+    }
+
+    .header h1 {
+      color: var(--primary-color);
+      margin: 0; 
+      font-size: 1.6rem;
+      font-weight: 600;
+    }
+    
+    .controls { display: flex; align-items: center; gap: 10px; }
+
+    .nav-btn, .logout-btn {
+      background: white; 
+      color: var(--primary-color); 
+      border: 1.5px solid var(--primary-color); 
+      padding: 8px 20px;
+      font-family: 'Mitr', sans-serif; 
+      font-size: 0.95rem; 
+      border-radius: 50px;
+      cursor: pointer; 
+      transition: all 0.3s ease; 
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .nav-btn:hover, .logout-btn:hover { 
+      background: var(--primary-color); 
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 177, 79, 0.2);
+    }
+
+    /* ซ่อนปุ่ม Admin ไว้ก่อนโดยค่าเริ่มต้น */
+    #adminBtn { display: none; }
+
+    #userGreeting {
+      margin-right: 10px;
+      color: #2e7d32;
+      background: rgba(0, 177, 79, 0.1);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      display: none;
+    }
+    @media (min-width: 768px) { #userGreeting { display: inline-block; } }
+
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .restaurant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    .restaurant-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+      border: 1px solid rgba(0, 177, 79, 0.05);
+    }
+    .restaurant-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 30px rgba(0, 177, 79, 0.2);
+    }
+
+    .card-img-wrapper {
+      height: 180px; overflow: hidden; position: relative;
+    }
+    .card-img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .restaurant-card:hover .card-img { transform: scale(1.05); }
+    
+    .card-body { padding: 20px; text-align: center; }
+    .card-body h3 { margin: 0 0 5px; color: #333; font-size: 1.25rem; }
+    .card-body p { margin: 0; color: #777; font-size: 0.95rem; }
+
+    #loading { text-align: center; font-size: 1.2rem; color: #555; margin-top: 50px; }
+
+    /* Custom Modal Styles */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); display: none;
+      justify-content: center; align-items: center; z-index: 1000;
+    }
+    .modal-content {
+      background: white; border-radius: 20px; padding: 35px;
+      width: 90%; max-width: 400px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2); text-align: center;
+    }
+    .modal-content h3 { margin-top: 0; color: #333; }
+    .modal-content p { color: #666; margin-bottom: 25px; }
+    .modal-btn {
+      padding: 10px 25px; border-radius: 10px; cursor: pointer;
+      font-family: 'Mitr'; border: none; font-size: 1rem;
+    }
+    .modal-btn.confirm { background: var(--primary-color); color: white; }
+    .modal-btn.cancel { background: #f5f5f5; color: #666; margin-left: 10px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>เลือกร้านอาหาร</h1>
+    <div class="controls" id="headerControls">
+      <span id="userGreeting">ยินดีต้อนรับ</span>
+      
+      <button id="adminBtn" class="nav-btn" onclick="window.location.href='admin.html'">ผู้ดูแลระบบ</button>
+      
+      <button class="nav-btn" onclick="window.location.href='history.html'">ประวัติ</button>
+      <button id="logoutBtn" class="logout-btn">ออก</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="loading">กำลังโหลดร้านอาหาร...</div>
+    <div id="restaurant-list" class="restaurant-grid"></div>
+  </div>
+
+  <div id="customModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3 id="modalTitle">แจ้งเตือน</h3>
+      <p id="modalMessage">ข้อความ</p>
+      <div id="modalActions">
+        <button class="modal-btn confirm" id="modalOkBtn">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAnJP2Y3otef0eBDp6Ki4fOiNDt2fqqhOg",
+      authDomain: "archewafood.firebaseapp.com",
+      projectId: "archewafood",
+      storageBucket: "archewafood.firebasestorage.app",
+      messagingSenderId: "539717560346",
+      appId: "1:539717560346:web:a9a69334d4c8a8839349a3"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // กำหนดอีเมลแอดมินที่นี่
+    const ADMIN_EMAIL = "66202040089@pbpvc.ac.th";
+
+    let currentUser = null;
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        currentUser = user;
+        document.getElementById('userGreeting').innerText = "สวัสดี, " + (user.displayName || user.email);
+        
+        // ตรวจสอบอีเมล ถ้าตรงกับแอดมิน ให้แสดงปุ่ม
+        if (user.email === ADMIN_EMAIL) {
+          document.getElementById('adminBtn').style.display = 'inline-block';
+        }
+
+        loadRestaurants();
+      } else {
+        window.location.href = 'index.html';
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      const shouldLogout = await customConfirm('ออกจากระบบ', 'คุณแน่ใจที่จะออกจากระบบใช่มั้ย?');
+      if (shouldLogout) { auth.signOut(); }
+    });
+
+    async function loadRestaurants() {
+      const listDiv = document.getElementById('restaurant-list');
+      const loadingDiv = document.getElementById('loading');
+      try {
+        const snapshot = await db.collection("restaurants").get();
+        if (snapshot.empty) {
+          loadingDiv.innerText = "ไม่พบร้านอาหารในระบบ";
+          return;
+        }
+        let html = '';
+        snapshot.forEach(doc => {
+          const restaurant = doc.data();
+          html += `
+            <div class="restaurant-card" onclick="viewMenu('${doc.id}')">
+              <div class="card-img-wrapper">
+                <img src="${restaurant.imgUrl || 'https://via.placeholder.com/300x200?text=No+Image'}" alt="${restaurant.name}" class="card-img">
+              </div>
+              <div class="card-body">
+                <h3>${restaurant.name}</h3>
+                <p>${restaurant.category}</p>
+              </div>
+            </div>
+          `;
+        });
+        loadingDiv.style.display = 'none';
+        listDiv.innerHTML = html; 
+      } catch (err) {
+        console.error(err);
+        loadingDiv.innerText = "เกิดข้อผิดพลาดในการโหลดข้อมูล";
+      }
+    }
+
+    function viewMenu(restaurantId) {
+      window.location.href = `menu.html?id=${restaurantId}`;
+    }
+
+    // --- Custom Modal System ---
+    function showModal(title, message, type = 'alert') {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('customModal');
+        const mTitle = document.getElementById('modalTitle');
+        const mMsg = document.getElementById('modalMessage');
+        const mActions = document.getElementById('modalActions');
+
+        mTitle.innerText = title;
+        mMsg.innerText = message;
+        modal.style.display = 'flex';
+
+        mActions.innerHTML = '';
+        const okBtn = document.createElement('button');
+        okBtn.className = 'modal-btn confirm';
+        okBtn.innerText = (type === 'confirm') ? 'ยืนยัน' : 'ตกลง';
+        
+        okBtn.onclick = () => {
+          modal.style.display = 'none';
+          resolve(true);
+        };
+        mActions.appendChild(okBtn);
+
+        if (type === 'confirm') {
+          const cancelBtn = document.createElement('button');
+          cancelBtn.className = 'modal-btn cancel';
+          cancelBtn.innerText = 'ยกเลิก';
+          cancelBtn.onclick = () => {
+            modal.style.display = 'none';
+            resolve(false);
+          };
+          mActions.appendChild(cancelBtn);
+        }
+      });
+    }
+
+    function customAlert(title, message) { return showModal(title, message, 'alert'); }
+    function customConfirm(title, message) { return showModal(title, message, 'confirm'); }
+  </script>
+</body>
+</html>
